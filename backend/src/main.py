@@ -1,7 +1,14 @@
-from fastapi import FastAPI
+import os
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
+from openai import OpenAI
 from pydantic import BaseModel, ConfigDict, Field
 
+load_dotenv()
+
 app = FastAPI()
+client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"), max_retries=0)
 
 
 class ExtractJobPostingRequest(BaseModel):
@@ -36,3 +43,48 @@ class JobPosting(BaseModel):
 @app.get("/")
 def read_root():
     return {"Hello": "World"}
+
+
+job_posting_schema = JobPosting.model_json_schema()
+
+examples = (
+    "Example job posting: Acme is hiring a full-time Software Engineer in Athens.\n"
+    'Example output: {"job_title": "Software Engineer", "company_name": "Acme", '
+    '"location": "Athens", "employment_type": "full-time", "salary": null}\n\n'
+    "Example job posting: Part-time Data Analyst, remote, $30–$40 per hour.\n"
+    'Example output: {"job_title": "Data Analyst", "company_name": null, '
+    '"location": "remote", "employment_type": "part-time", "salary": "$30–$40 per hour"}\n\n'
+    "Example job posting: Join Bright Labs as a Product Designer.\n"
+    'Example output: {"job_title": "Product Designer", "company_name": "Bright Labs", '
+    '"location": null, "employment_type": null, "salary": null}\n\n'
+)
+
+instructions = (
+    "Extract the following information from the job posting text:\n"
+    "- Job Title\n"
+    "- Company Name\n"
+    "- Location\n"
+    "- Employment Type\n"
+    "- Salary\n\n"
+    "If any of the above information is not present in the job posting, return null for that field.\n\n"
+    f"{examples}\n"
+    "Return the extracted information in JSON format matching the following schema:\n"
+    f"{job_posting_schema}"
+)
+
+
+def get_response(request: ExtractJobPostingRequest):
+    return client.responses.parse(
+        model="gpt-4o-mini",
+        instructions=instructions,
+        input=request.job_posting,
+        text_format=JobPosting,
+    )
+
+
+@app.post("/api/extract")
+def extract_job_posting(request: ExtractJobPostingRequest) -> JobPosting:
+    response = get_response(request)
+    if response.output_parsed is None:
+        raise HTTPException(status_code=422, detail="Failed to extract job posting information")
+    return response.output_parsed
