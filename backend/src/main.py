@@ -2,8 +2,14 @@ import os
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from openai import OpenAI
-from pydantic import BaseModel, ConfigDict, Field
+from openai import (
+    APIConnectionError,
+    APIResponseValidationError,
+    InternalServerError,
+    OpenAI,
+    RateLimitError,
+)
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 load_dotenv()
 
@@ -84,7 +90,25 @@ def get_response(request: ExtractJobPostingRequest):
 
 @app.post("/api/extract")
 def extract_job_posting(request: ExtractJobPostingRequest) -> JobPosting:
-    response = get_response(request)
-    if response.output_parsed is None:
-        raise HTTPException(status_code=422, detail="Failed to extract job posting information")
-    return response.output_parsed
+    for attempt in range(2):
+        try:
+            response = get_response(request)
+
+            if response.output_parsed is not None:
+                return response.output_parsed
+        except (
+            APIConnectionError,
+            RateLimitError,
+            InternalServerError,
+            APIResponseValidationError,
+            ValidationError,
+        ) as e:
+            if attempt == 1:
+                raise HTTPException(
+                    status_code=422, detail="Extraction failed after one retry."
+                ) from e
+
+    raise HTTPException(
+        status_code=422,
+        detail="The model did not return a structured job posting after one retry.",
+    )
