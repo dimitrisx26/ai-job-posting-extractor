@@ -110,6 +110,20 @@ button:focus-visible {
   background: #fef2f2;
 }
 
+.field.missing label {
+  color: #b45309;
+}
+
+.field.missing input {
+  border-color: #d97706;
+  background: #fffbeb;
+}
+
+.field.invalid :is(textarea, input):focus-visible,
+.field.missing input:focus-visible {
+  background: #fff;
+}
+
 .required-mark {
   color: #b91c1c;
 }
@@ -117,6 +131,12 @@ button:focus-visible {
 .field-error {
   margin: 0;
   color: #b91c1c;
+  font-size: 0.75rem;
+}
+
+.field-warning {
+  margin: 0;
+  color: #b45309;
   font-size: 0.75rem;
 }
 

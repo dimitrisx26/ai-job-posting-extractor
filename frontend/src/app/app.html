@@ -68,20 +68,38 @@
           }
         </div>
 
-        <div class="field">
+        <div
+          class="field"
+          [class.missing]="form.location().touched() && !form.location().value().trim()"
+        >
           <label for="location">Location</label>
           <input id="location" type="text" [formField]="form.location" />
+          @if (form.location().touched() && !form.location().value().trim()) {
+            <p class="field-warning">Not found</p>
+          }
         </div>
 
         <div class="row">
-          <div class="field">
+          <div
+            class="field"
+            [class.missing]="form.employment_type().touched() && !form.employment_type().value().trim()"
+          >
             <label for="employment-type">Employment Type</label>
             <input id="employment-type" type="text" [formField]="form.employment_type" />
+            @if (form.employment_type().touched() && !form.employment_type().value().trim()) {
+              <p class="field-warning">Not found</p>
+            }
           </div>
 
-          <div class="field">
+          <div
+            class="field"
+            [class.missing]="form.salary().touched() && !form.salary().value().trim()"
+          >
             <label for="salary">Salary</label>
             <input id="salary" type="text" [formField]="form.salary" />
+            @if (form.salary().touched() && !form.salary().value().trim()) {
+              <p class="field-warning">Not found</p>
+            }
           </div>
         </div>
 

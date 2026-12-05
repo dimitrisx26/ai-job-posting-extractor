@@ -27,7 +27,7 @@ describe('App', () => {
     expect(buttons.every((b) => b.disabled)).toBe(true);
   });
 
-  it('should show required error when extracted required field is null', async () => {
+  it('should show required error and missing warning when extracted fields are null', async () => {
     const service = TestBed.inject(JobPostingService);
     vi.spyOn(service, 'extract').mockReturnValue(
       of({
@@ -50,6 +50,10 @@ describe('App', () => {
     const errors = Array.from(compiled.querySelectorAll('.field-error')).map((el) =>
       el.textContent?.trim(),
     );
+    const warnings = Array.from(compiled.querySelectorAll('.field-warning')).map((el) =>
+      el.textContent?.trim(),
+    );
     expect(errors).toEqual(['Company name is required']);
+    expect(warnings).toEqual(['Not found']);
   });
 });
