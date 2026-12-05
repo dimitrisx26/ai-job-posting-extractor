@@ -1,30 +1,74 @@
-<div class="container">
-  <div class="input-container">
-    <textarea [(ngModel)]="jobPosting"></textarea>
-    <button
-      type="button"
-      [disabled]="extracting() || !jobPosting().trim()"
-      (click)="extractJobPosting()"
-    >
-      {{ extracting() ? 'Extracting...' : 'Extract' }}
-    </button>
-    @if (errorMessage(); as error) {
-      <p class="error">{{ error }}</p>
-    }
+<main class="page">
+  <header class="header">
+    <h1>{{ title() }}</h1>
+  </header>
+
+  <div class="container">
+    <section class="card input-container">
+      <div class="field">
+        <label for="job-posting-input">Job Posting</label>
+        <textarea
+          id="job-posting-input"
+          rows="10"
+          placeholder="Paste a job description here..."
+          [(ngModel)]="jobPosting"
+        ></textarea>
+      </div>
+
+      <div class="actions">
+        <button
+          type="button"
+          [disabled]="extracting() || !jobPosting().trim()"
+          (click)="extractJobPosting()"
+        >
+          {{ extracting() ? 'Extracting...' : 'Extract' }}
+        </button>
+      </div>
+
+      @if (errorMessage(); as error) {
+        <p class="error" role="alert">{{ error }}</p>
+      }
+    </section>
+
+    <section class="card output-container">
+      <form [formRoot]="form">
+        <div class="field">
+          <label for="job-title">Job Title</label>
+          <input id="job-title" type="text" [formField]="form.job_title" />
+        </div>
+
+        <div class="field">
+          <label for="company-name">Company Name</label>
+          <input id="company-name" type="text" [formField]="form.company_name" />
+        </div>
+
+        <div class="field">
+          <label for="location">Location</label>
+          <input id="location" type="text" [formField]="form.location" />
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="employment-type">Employment Type</label>
+            <input id="employment-type" type="text" [formField]="form.employment_type" />
+          </div>
+
+          <div class="field">
+            <label for="salary">Salary</label>
+            <input id="salary" type="text" [formField]="form.salary" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" [disabled]="form().invalid()">
+            Save
+          </button>
+        </div>
+      </form>
+
+      @if (extractedJobPosting()) {
+        <pre class="extracted">{{ extractedJobPosting() }}</pre>
+      }
+    </section>
   </div>
-  <div class="output-container">
-    <form [formRoot]="form">
-      <input type="text" [formField]="form.job_title" />
-      <input type="text" [formField]="form.company_name" />
-      <input type="text" [formField]="form.location" />
-      <input type="text" [formField]="form.employment_type" />
-      <input type="text" [formField]="form.salary" />
-      <button type="submit" [disabled]="form().invalid()">
-        Save
-      </button>
-    </form>
-    @if (extractedJobPosting()) {
-      <p class="extracted">{{ extractedJobPosting() }}</p>
-    }
-  </div>
-</div>
+</main>
