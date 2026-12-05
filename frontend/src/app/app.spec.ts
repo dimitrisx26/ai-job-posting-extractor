@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { vi } from 'vitest';
 import { App } from './app';
+import { JobPostingService } from './job-posting-service';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -22,5 +25,31 @@ describe('App', () => {
     const buttons = Array.from(compiled.querySelectorAll('button'));
     expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Extract', 'Save']);
     expect(buttons.every((b) => b.disabled)).toBe(true);
+  });
+
+  it('should show required error when extracted required field is null', async () => {
+    const service = TestBed.inject(JobPostingService);
+    vi.spyOn(service, 'extract').mockReturnValue(
+      of({
+        job_title: 'Data Analyst',
+        company_name: null,
+        location: 'remote',
+        employment_type: 'part-time',
+        salary: null,
+      }),
+    );
+
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    app.jobPosting.set('Part-time Data Analyst, remote.');
+
+    await app.extractJobPosting();
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const errors = Array.from(compiled.querySelectorAll('.field-error')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(errors).toEqual(['Company name is required']);
   });
 });
