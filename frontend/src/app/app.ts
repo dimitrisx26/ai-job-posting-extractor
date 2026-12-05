@@ -59,6 +59,7 @@ export class App {
     const text = this.jobPosting().trim();
     if (!text || this.extracting()) return;
 
+    this.extractedJobPosting.set('');
     this.errorMessage.set(null);
     this.extracting.set(true);
 
