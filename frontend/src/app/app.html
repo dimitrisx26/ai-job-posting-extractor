@@ -23,5 +23,8 @@
         Save
       </button>
     </form>
+    @if (extractedJobPosting()) {
+      <p class="extracted">{{ extractedJobPosting() }}</p>
+    }
   </div>
 </div>

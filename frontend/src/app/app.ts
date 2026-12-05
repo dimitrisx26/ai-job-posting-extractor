@@ -26,6 +26,8 @@ export class App {
 
   errorMessage: WritableSignal<string | null> = signal(null);
 
+  extractedJobPosting: WritableSignal<string> = signal<string>('');
+
   extracting: WritableSignal<boolean> = signal(false);
 
   formModel: WritableSignal<JobPosting> = signal({
@@ -84,6 +86,6 @@ export class App {
   }
 
   saveJobPosting(jobPosting: JobPosting): void {
-    console.log(JSON.stringify(jobPosting));
+    this.extractedJobPosting.set(JSON.stringify(jobPosting));
   }
 }
