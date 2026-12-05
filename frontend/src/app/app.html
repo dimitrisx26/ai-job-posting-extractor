@@ -6,7 +6,7 @@
       [disabled]="extracting() || !jobPosting().trim()"
       (click)="extractJobPosting()"
     >
-      Extract
+      {{ extracting() ? 'Extracting...' : 'Extract' }}
     </button>
     @if (errorMessage(); as error) {
       <p class="error">{{ error }}</p>
