@@ -99,13 +99,25 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+.field.invalid label,
 .field:has(:user-invalid) label {
   color: #b91c1c;
 }
 
+.field.invalid :is(textarea, input),
 .field:has(:user-invalid) :is(textarea, input) {
   border-color: #b91c1c;
   background: #fef2f2;
+}
+
+.required-mark {
+  color: #b91c1c;
+}
+
+.field-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.75rem;
 }
 
 .actions {

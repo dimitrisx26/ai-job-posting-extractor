@@ -41,8 +41,8 @@ export class App {
   form = form(
     this.formModel,
     (schema) => {
-      required(schema.job_title);
-      required(schema.company_name);
+      required(schema.job_title, { message: 'Job title is required' });
+      required(schema.company_name, { message: 'Company name is required' });
     },
     {
       submission: {
@@ -72,6 +72,7 @@ export class App {
         employment_type: response.employment_type ?? '',
         salary: response.salary ?? '',
       });
+      this.form().markAsTouched();
     } catch (err) {
       if (err instanceof HttpErrorResponse) {
         const detail = typeof err.error?.detail === 'string' ? err.error.detail : null;

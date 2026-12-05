@@ -32,14 +32,40 @@
 
     <section class="card output-container">
       <form [formRoot]="form">
-        <div class="field">
-          <label for="job-title">Job Title</label>
-          <input id="job-title" type="text" [formField]="form.job_title" />
+        <div
+          class="field"
+          [class.invalid]="form.job_title().touched() && form.job_title().invalid()"
+        >
+          <label for="job-title">
+            Job Title <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="job-title"
+            type="text"
+            [formField]="form.job_title"
+            [attr.aria-invalid]="form.job_title().touched() && form.job_title().invalid() ? 'true' : null"
+          />
+          @if (form.job_title().touched() && form.job_title().errors().length) {
+            <p class="field-error" role="alert">{{ form.job_title().errors()[0].message }}</p>
+          }
         </div>
 
-        <div class="field">
-          <label for="company-name">Company Name</label>
-          <input id="company-name" type="text" [formField]="form.company_name" />
+        <div
+          class="field"
+          [class.invalid]="form.company_name().touched() && form.company_name().invalid()"
+        >
+          <label for="company-name">
+            Company Name <span class="required-mark" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="company-name"
+            type="text"
+            [formField]="form.company_name"
+            [attr.aria-invalid]="form.company_name().touched() && form.company_name().invalid() ? 'true' : null"
+          />
+          @if (form.company_name().touched() && form.company_name().errors().length) {
+            <p class="field-error" role="alert">{{ form.company_name().errors()[0].message }}</p>
+          }
         </div>
 
         <div class="field">
